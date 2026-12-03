@@ -396,7 +396,7 @@ function rupiah($angka) {
                     <?php elseif ($status_ketersediaan === 'Tersedia'): ?>
                         Ajukan Booking Kost
                     <?php else: ?>
-                        Kost Penuh (Tidak Bisa Booking)
+                        Kost Terisi (Tidak Bisa Booking)
                     <?php endif; ?>
                 </button>
             </form>
