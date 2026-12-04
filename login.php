@@ -54,58 +54,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db_role = strtolower(trim($user['role'] ?? ''));
                 $input_role = strtolower(trim($role));
 
-                // Memeriksa password biasa atau password hash
-                $password_info = password_get_info($db_password);
-
-                if (($password_info['algoName'] ?? 'unknown') !== 'unknown') {
-                    $password_valid = password_verify($password, $db_password);
+                // CEK STATUS VERIFIKASI UNTUK OWNER (Atau role lain jika diperlukan)
+                $status_verifikasi = $user['status_verifikasi'] ?? '';
+                if ($db_role === 'owner' && $status_verifikasi === 'Menunggu') {
+                    $error = "Akun Owner Anda masih menunggu konfirmasi dari Admin. Silakan coba lagi nanti.";
                 } else {
-                    $password_valid = hash_equals($db_password, $password);
-                }
+                    // Memeriksa password biasa atau password hash
+                    $password_info = password_get_info($db_password);
 
-                // FLEKSIBEL: Jika akun di database adalah admin, izinkan masuk walau role pilihan berbeda
-                $is_admin_account = ($db_role === 'admin');
-
-                if (!$is_admin_account && $db_role !== $input_role) {
-                    $error = "Role yang dipilih tidak sesuai dengan akun Anda!";
-                } elseif (!$password_valid) {
-                    $error = "Password salah!";
-                } else {
-                    // LOGIN BERHASIL
-                    session_regenerate_id(true);
-
-                    $_SESSION['user_id'] = $user['user_id'];
-                    $_SESSION['nama'] = $user['nama'];
-                    $_SESSION['role'] = $is_admin_account ? $input_role : $user['role'];
-                    $_SESSION['is_login'] = true;
-
-                    // PENCARIAN FOTO FISIK BERDASARKAN ID USER YANG AKURAT
-                    $found_foto = 'profil.jpeg';
-                    $extensions = ['jpg', 'jpeg', 'png', 'gif'];
-
-                    foreach ($extensions as $ext) {
-                        $filename = 'user_' . $user['user_id'] . '.' . $ext;
-                        if (file_exists(__DIR__ . '/uploads/' . $filename)) {
-                            $found_foto = $filename;
-                            break;
-                        }
+                    if (($password_info['algoName'] ?? 'unknown') !== 'unknown') {
+                        $password_valid = password_verify($password, $db_password);
+                    } else {
+                        $password_valid = hash_equals($db_password, $password);
                     }
 
-                    $_SESSION['foto'] = $found_foto;
+                    // FLEKSIBEL: Jika akun di database adalah admin, izinkan masuk walau role pilihan berbeda
+                    $is_admin_account = ($db_role === 'admin');
 
-                    mysqli_stmt_close($stmt);
-                    
-                    // PENGALIHAN BERDASARKAN ROLE YANG DIPILIH / AKTIF
-                    $active_role = strtolower(trim($_SESSION['role']));
-                    if ($active_role === 'admin') {
-                        header("Location: admin/index.php");
-                        exit;
-                    } elseif ($active_role === 'owner') {
-                        header("Location: owner/index2.php");
-                        exit;
+                    if (!$is_admin_account && $db_role !== $input_role) {
+                        $error = "Role yang dipilih tidak sesuai dengan akun Anda!";
+                    } elseif (!$password_valid) {
+                        $error = "Password salah!";
                     } else {
-                        header("Location: index.php");
-                        exit;
+                        // LOGIN BERHASIL
+                        session_regenerate_id(true);
+
+                        $_SESSION['user_id'] = $user['user_id'];
+                        $_SESSION['nama'] = $user['nama'];
+                        $_SESSION['role'] = $is_admin_account ? $input_role : $user['role'];
+                        $_SESSION['is_login'] = true;
+
+                        // PENCARIAN FOTO FISIK BERDASARKAN ID USER YANG AKURAT
+                        $found_foto = 'profil.jpeg';
+                        $extensions = ['jpg', 'jpeg', 'png', 'gif'];
+
+                        foreach ($extensions as $ext) {
+                            $filename = 'user_' . $user['user_id'] . '.' . $ext;
+                            if (file_exists(__DIR__ . '/uploads/' . $filename)) {
+                                $found_foto = $filename;
+                                break;
+                            }
+                        }
+
+                        $_SESSION['foto'] = $found_foto;
+
+                        mysqli_stmt_close($stmt);
+                        
+                        // PENGALIHAN BERDASARKAN ROLE YANG DIPILIH / AKTIF
+                        $active_role = strtolower(trim($_SESSION['role']));
+                        if ($active_role === 'admin') {
+                            header("Location: admin/index.php");
+                            exit;
+                        } elseif ($active_role === 'owner') {
+                            header("Location: owner/index2.php");
+                            exit;
+                        } else {
+                            header("Location: index.php");
+                            exit;
+                        }
                     }
                 }
             } else {
@@ -232,6 +238,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .alert-error {
             background: #fff0f0; color: #d63031; border: 1px solid #ffcaca;
+            border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 12px;
+        }
+        .alert-success {
+            background: #f0fff0; color: #27ae60; border: 1px solid #c8e6c9;
             border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 12px;
         }
 
@@ -361,6 +371,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p class="form-subtitle">
                 Masuk untuk melanjutkan ke akun Anda
             </p>
+
+            <!-- PESAN SUKSES REGISTER -->
+            <?php if (isset($_GET['register']) && $_GET['register'] === 'success'): ?>
+                <div class="alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Pendaftaran berhasil! Akun Owner Anda sedang menunggu konfirmasi dari Admin. Silakan tunggu hingga disetujui.
+                </div>
+            <?php endif; ?>
 
             <!-- PESAN ERROR -->
             <?php if (!empty($error)): ?>

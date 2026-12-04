@@ -78,28 +78,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    // 3. AUTO-LOGIN KE AKUN (DENGAN STATUS MENUNGGU)
-                    $_SESSION['is_login'] = true;
-                    $_SESSION['user_id']  = $user_id;
-                    $_SESSION['nama']     = $nama;
-                    $_SESSION['role']     = $role;
-                    $_SESSION['status_verifikasi'] = 'Menunggu';
-
-                    $found_foto = 'profil.jpeg';
-                    foreach (['jpg', 'jpeg', 'png', 'gif'] as $ext) {
-                        $check_filename = 'user_' . $user_id . '.' . $ext;
-                        if (file_exists(__DIR__ . '/uploads/' . $check_filename)) {
-                            $found_foto = $check_filename;
-                            break;
-                        }
-                    }
-                    $_SESSION['foto'] = $found_foto;
-
                     mysqli_stmt_close($stmt_insert);
-                    
-                    // DIARAHKAN KE HALAMAN AWAL WEB (index.php) SESUAI PERMINTAAN
-                    header("Location: index.php");
-                    exit;
+
+                    // 3. CEK BERDASARKAN ROLE
+                    if ($role === 'User') {
+                        // Jika role User, langsung Auto-Login ke index.php
+                        $_SESSION['is_login'] = true;
+                        $_SESSION['user_id']  = $user_id;
+                        $_SESSION['nama']     = $nama;
+                        $_SESSION['role']     = $role;
+                        $_SESSION['status_verifikasi'] = 'Menunggu';
+
+                        $found_foto = 'profil.jpeg';
+                        foreach (['jpg', 'jpeg', 'png', 'gif'] as $ext) {
+                            $check_filename = 'user_' . $user_id . '.' . $ext;
+                            if (file_exists(__DIR__ . '/uploads/' . $check_filename)) {
+                                $found_foto = $check_filename;
+                                break;
+                            }
+                        }
+                        $_SESSION['foto'] = $found_foto;
+
+                        header("Location: index.php");
+                        exit;
+
+                    } else {
+                        // Jika role Owner, arahkan kembali ke halaman login dengan pesan sukses/menunggu
+                        header("Location: login.php?register=success");
+                        exit;
+                    }
 
                 } else {
                     $error = "Gagal mendaftar: " . mysqli_error($conn);
