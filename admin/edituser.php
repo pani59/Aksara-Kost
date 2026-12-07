@@ -483,7 +483,6 @@ if (isset($_POST['simpan'])) {
                             <select name="status_verifikasi" class="form-select" required>
                                 <option value="Menunggu" <?= ($user['status_verifikasi'] == 'Menunggu') ? 'selected' : ''; ?>>Menunggu</option>
                                 <option value="Terverifikasi" <?= ($user['status_verifikasi'] == 'Terverifikasi') ? 'selected' : ''; ?>>Terverifikasi</option>
-                                <option value="Ditolak" <?= ($user['status_verifikasi'] == 'Ditolak') ? 'selected' : ''; ?>>Ditolak</option>
                             </select>
                         </div>
                     </div>
