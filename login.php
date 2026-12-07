@@ -54,10 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db_role = strtolower(trim($user['role'] ?? ''));
                 $input_role = strtolower(trim($role));
 
-                // CEK STATUS VERIFIKASI UNTUK OWNER (Atau role lain jika diperlukan)
+                // CEK STATUS VERIFIKASI UNTUK OWNER / USER
                 $status_verifikasi = $user['status_verifikasi'] ?? '';
-                if ($db_role === 'owner' && $status_verifikasi === 'Menunggu') {
-                    $error = "Akun Owner Anda masih menunggu konfirmasi dari Admin. Silakan coba lagi nanti.";
+                
+                if ($status_verifikasi === 'Menunggu') {
+                    $error = "Akun Anda masih menunggu konfirmasi dari Admin. Silakan coba lagi nanti.";
+                } elseif ($status_verifikasi === 'Ditolak') {
+                    $error = "Maaf, pendaftaran akun Anda telah ditolak oleh Admin. Silakan hubungi administrator untuk informasi lebih lanjut.";
                 } else {
                     // Memeriksa password biasa atau password hash
                     $password_info = password_get_info($db_password);
@@ -376,7 +379,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if (isset($_GET['register']) && $_GET['register'] === 'success'): ?>
                 <div class="alert-success">
                     <i class="fa-solid fa-circle-check"></i>
-                    Pendaftaran berhasil! Akun Owner Anda sedang menunggu konfirmasi dari Admin. Silakan tunggu hingga disetujui.
+                    Pendaftaran berhasil! Akun Anda sedang menunggu konfirmasi dari Admin. Silakan tunggu hingga disetujui.
                 </div>
             <?php endif; ?>
 
