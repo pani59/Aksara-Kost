@@ -38,7 +38,7 @@ $bulan_ini = date('m');
 $bulan_lalu = date('m', strtotime('-1 month'));
 $tahun_bulan_lalu = date('Y', strtotime('-1 month'));
 
-// 1. TOTAL PENDAPATAN & BOOKING DISETUJUI
+// 1. TOTAL PENDAPATAN, BOOKING DISETUJUI, MENUNGGU & DITOLAK
 $q_total = mysqli_query($conn, "SELECT SUM(k.harga) AS total_pendapatan, COUNT(b.booking_id) AS total_booking 
                               FROM booking b
                               JOIN kamar k ON b.kamar_id = k.kamar_id
@@ -47,7 +47,19 @@ $data_total = mysqli_fetch_assoc($q_total);
 $total_pendapatan = $data_total['total_pendapatan'] ?? 0;
 $booking_disetujui = $data_total['total_booking'] ?? 0;
 
-// 2. OKUPANSI KAMAR (Dihitung langsung dari kamar yang statusnya 'Terisi' atau memiliki booking aktif)
+$q_menunggu = mysqli_query($conn, "SELECT COUNT(b.booking_id) AS total_menunggu  
+                              FROM booking b
+                              WHERE b.status_booking = 'Menunggu'");
+$data_menunggu = mysqli_fetch_assoc($q_menunggu);
+$booking_menunggu = $data_menunggu['total_menunggu'] ?? 0;
+
+$q_ditolak = mysqli_query($conn, "SELECT COUNT(b.booking_id) AS total_ditolak  
+                             FROM booking b
+                             WHERE b.status_booking = 'Ditolak'");
+$data_ditolak = mysqli_fetch_assoc($q_ditolak);
+$booking_ditolak = $data_ditolak['total_ditolak'] ?? 0;
+
+// 2. OKUPANSI KAMAR (TERISI & KOSONG)
 $q_kamar_total = mysqli_query($conn, "SELECT COUNT(*) AS total FROM kamar");
 $total_kamar = mysqli_fetch_assoc($q_kamar_total)['total'] ?? 0;
 
@@ -61,6 +73,8 @@ if ($kamar_terisi == 0) {
     $q_fallback = mysqli_query($conn, "SELECT COUNT(DISTINCT kamar_id) AS terisi FROM booking WHERE status_booking IN ('Disetujui', 'Terisi')");
     $kamar_terisi = mysqli_fetch_assoc($q_fallback)['terisi'] ?? 0;
 }
+
+$kamar_kosong = max(0, $total_kamar - $kamar_terisi);
 
 // 3. PENDAPATAN BULAN INI VS BULAN LALU
 $q_bln_ini = mysqli_query($conn, "SELECT SUM(k.harga) AS total 
@@ -345,11 +359,11 @@ $total_tahunan = array_sum($pendapatan_bulanan);
         <ul class="navbar-nav ml-auto">
             <li class="nav-item d-flex align-items-center pr-2">
                 <div class="owner-profile-badge">
-    <a class="d-flex align-items-center text-decoration-none" href="#">
-        <img src="../uploads/<?= htmlspecialchars($_SESSION['foto'] ?? 'profil.jpeg'); ?>" class="img-circle elevation-1" alt="User" onerror="this.src='../assets/img/profil.jpeg';">
-        <span class="text-secondary font-weight-bold ml-2">Owner</span>
-    </a>
-</div>
+                    <a class="d-flex align-items-center text-decoration-none" href="#">
+                        <img src="../uploads/<?= htmlspecialchars($_SESSION['foto'] ?? 'profil.jpeg'); ?>" class="img-circle elevation-1" alt="User" onerror="this.src='../assets/img/profil.jpeg';">
+                        <span class="text-secondary font-weight-bold ml-2">Owner</span>
+                    </a>
+                </div>
             </li>
         </ul>
     </nav>
@@ -361,13 +375,13 @@ $total_tahunan = array_sum($pendapatan_bulanan);
         <div class="sidebar pt-2">
            <!-- USER PANEL -->
             <div class="user-panel mt-2 pb-3 mb-3 d-flex align-items-center">
-    <div class="image">
-        <img src="../uploads/<?= htmlspecialchars($_SESSION['foto'] ?? 'profil.jpeg'); ?>" class="img-circle elevation-2" alt="User Image" onerror="this.src='../assets/img/profil.jpeg';">
-    </div>
-    <div class="info">
-        <a href="#" class="d-block"><?= htmlspecialchars($_SESSION['nama'] ?? 'Owner'); ?></a>
-    </div>
-</div>
+                <div class="image">
+                    <img src="../uploads/<?= htmlspecialchars($_SESSION['foto'] ?? 'profil.jpeg'); ?>" class="img-circle elevation-2" alt="User Image" onerror="this.src='../assets/img/profil.jpeg';">
+                </div>
+                <div class="info">
+                    <a href="#" class="d-block"><?= htmlspecialchars($_SESSION['nama'] ?? 'Owner'); ?></a>
+                </div>
+            </div>
             <!-- SEARCH -->
             <div class="form-inline mb-2">
                 <div class="input-group" data-widget="sidebar-search">
@@ -471,10 +485,40 @@ $total_tahunan = array_sum($pendapatan_bulanan);
 
                     <div class="col-12 col-sm-6 col-md-3">
                         <div class="info-box">
+                            <span class="info-box-icon text-warning elevation-1 bg-light"><i class="fas fa-clock"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text text-muted">Booking Menunggu</span>
+                                <span class="info-box-number font-weight-bold"><?= $booking_menunggu; ?> Menunggu</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="info-box">
+                            <span class="info-box-icon text-danger elevation-1 bg-light"><i class="fas fa-times-circle"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text text-muted">Booking Ditolak</span>
+                                <span class="info-box-number font-weight-bold"><?= $booking_ditolak; ?> Ditolak</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="info-box">
                             <span class="info-box-icon text-success elevation-1 bg-light"><i class="fas fa-bed"></i></span>
                             <div class="info-box-content">
                                 <span class="info-box-text text-muted">Kamar Terisi</span>
                                 <span class="info-box-number font-weight-bold"><?= $kamar_terisi; ?> / <?= $total_kamar; ?> Terisi</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="info-box">
+                            <span class="info-box-icon text-info elevation-1 bg-light"><i class="fas fa-door-open"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text text-muted">Kamar Kosong</span>
+                                <span class="info-box-number font-weight-bold"><?= $kamar_kosong; ?> Kamar Kosong</span>
                             </div>
                         </div>
                     </div>

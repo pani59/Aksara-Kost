@@ -212,7 +212,7 @@ if ($json_locations === false) {
         .nav-menu a { color: var(--muted); font-size: 15px; font-weight: 800; transition: .3s; }
         .nav-menu a:hover, .nav-menu a.active-link { color: var(--sage-dark); }
         .nav-auth { display: flex; align-items: center; }
-        .btn-daftar { background: var(--sage); color: white; padding: 11px 25px; border-radius: 30px; font-size: 13px; font-weight: 700; transition: .3s; }
+        .btn-daftar { background: var(--sage-dark); color: white; padding: 11px 25px; border-radius: 30px; font-size: 13px; font-weight: 700; transition: .3s; }
         .btn-daftar:hover { background: var(--sage-dark); transform: translateY(-2px); }
         .btn-profile { background: var(--sage-soft); color: var(--sage-dark) !important; border: 1px solid var(--sage-border); padding: 5px 15px 5px 5px; border-radius: 30px; display: flex; align-items: center; gap: 9px; font-weight: 700 !important; margin-left: auto; }
         .navbar-profile-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--sage); }
@@ -297,7 +297,7 @@ if ($json_locations === false) {
         .search-container { max-width: 590px; }
         .search-bar { display: flex; align-items: center; padding: 6px; padding-left: 18px; background: white; border: 1px solid var(--sage-border); border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,.04); margin-bottom: 15px; }
         .search-bar input { flex: 1; min-width: 0; border: none; outline: none; font-family: inherit; font-size: 13px; color: var(--text); }
-        .search-bar button { border: none; background: var(--sage); color: white; padding: 12px 23px; border-radius: 11px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .3s; }
+        .search-bar button { border: none; background: var(--sage-dark); color: white; padding: 12px 23px; border-radius: 11px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .3s; }
         .search-bar button:hover { background: var(--sage-dark); }
         .filter-pills { display: flex; flex-wrap: wrap; gap: 9px; }
         .pill-btn { display: inline-flex; align-items: center; padding: 8px 19px; border-radius: 30px; background: white; border: 1px solid var(--sage-border); color: var(--sage-dark); font-size: 12px; font-weight: 700; transition: .3s; }
